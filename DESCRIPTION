@@ -1,0 +1,30 @@
+Package: recordcleanR
+Type: Package
+Title: Validating Biological Records in the UK and Ireland
+Version: 0.1.0
+Authors@R: c(
+    person(
+      "Robin", "Hutchinson",
+      email = "robhut@ceh.ac.uk",
+      role = c("aut", "cre")
+    )
+  )
+Description: Enables access to the Record Cleaner service for validating and verifying biological records.
+License: MIT
+Encoding: UTF-8
+URL: https://www.brc.ac.uk/record_cleaner, https://github.com/BiologicalRecordsCentre/record-cleaner-service
+LazyData: true
+Depends: 
+    R (>= 3.5)
+Suggests: knitr, rmarkdown
+VignetteBuilder: knitr
+RoxygenNote: 7.3.3
+Imports: 
+    collapse,
+    dplyr,
+    httr2,
+    janitor,
+    jsonlite,
+    magrittr,
+    stringr,
+    tidyr

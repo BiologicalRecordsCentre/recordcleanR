@@ -1,0 +1,102 @@
+---
+title: "Demonstrating validation and verification"
+author: "Robin Hutchinson"
+date: "`r Sys.Date()`"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{demonstrating_validation_and_verification}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(
+  collapse = TRUE,
+  comment = "#>"
+)
+```
+
+# Demonstrating validation and verification
+
+You can install the development version of `recordcleanR` with this code:
+
+``` {#install-recordcleanR .R}
+devtools::install_github("BiologicalRecordsCentre/recordcleanR")
+
+library(recordcleanR)
+```
+
+Before working with this package, it is useful to check that it is online, and that you are using the version you expect.
+
+``` {#recordcleanr-availability .R}
+check_status() # Is the service in maintenance mode?
+record_cleaner_version() # Which version of the service and rulesets are you using?
+```
+
+The `recordcleanR` package is designed to work on datasets. Therefore, the first step to testing the package is to create a dataframe of biological records.
+
+``` {#create-dataframe .R}
+data <- data.frame(occurrence_id = 
+                     c(10987654, 1038756392, 3658920580),
+                   gridref = 
+                     c('TM3678', 'SJ8593', 'SU4902'),
+                   name = 
+                     c('Bombylius major', 
+                       'Phalacrotophora fasciata', 
+                       'Henosepilachna argus'),
+                   date = 
+                     c('01/04/2026', '03/08/2024', '31/08/2023'))
+```
+
+From this point, you will need a username and password for the Record Cleaner API to run this package. Contact brc\@ceh.ac.uk in order to get this. Once you have your username and password, add them to the R environment.
+
+``` {#user-details .R}
+Sys.setenv(api_user = "")
+Sys.setenv(api_password = "")
+```
+
+The grid references can be replaced with coordinates (latitude, longitude and coordinate uncertainty). You could also add the vice-county to check that your provided vice-county and spatial reference match. Alternatively, you can use `recordcleanR` to identify the vice-county.
+
+``` {#assign-vc .R}
+data <- gridref_to_county(data, "gridref",  
+                          username = Sys.getenv("api_user"),
+                          password = Sys.getenv("api_password")
+                          )
+```
+
+If you know the taxon version key, you can supply this instead of the name. If you have the name and would like to check you are using the current recommended name, you can look the taxon name up against the UK Species Inventory, as it is in Indicia.
+
+``` {#find-taxonomy .R}
+data <- uksi_taxon_name(data, "name",  
+                        username = Sys.getenv("api_user"),
+                        password = Sys.getenv("api_password")
+                        )
+```
+
+As well as doing your own tests, `recordcleanR` gives two methods for checking the likelihood that your data are accurate. The first is record validation, which checks that the format of your data are valid.
+
+``` {#record-validation .R}
+validated_record <- validate(data,
+                             id = "occurrence_id",
+                             name = "name",
+                             date = "date",
+                             gridref = "gridref",  
+                             #vc is an optional vice-county field,
+                             username = Sys.getenv("api_user"),
+                             password = Sys.getenv("api_password")
+                             )
+```
+
+Once you are happy with the format of your data, run the resulting dataset against the rulesets provided by recording schemes. This is a verification check, checking that your data are consistent with where and when we know the species to be found.
+
+``` {#record-verification .R}
+verified_record <- verify(data,
+                          id = "occurrence_id",
+                          name = "name",
+                          date = "date",
+                          gridref = "gridref",
+                          #stage is an optional field to more accurate rules
+                          username = Sys.getenv("api_user"),
+                          password = Sys.getenv("api_password")
+                          )
+```
