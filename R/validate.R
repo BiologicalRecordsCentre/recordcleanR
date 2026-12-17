@@ -24,23 +24,47 @@ validate <- function(df, id, name = NA, tvk = NA, date, gridref = NA, longitude 
 
   body <- validate_body(df, id, name, tvk, date, gridref, longitude, latitude, coord_uncertainty, vc)
 
-  answer <- request("https://record-cleaner.brc.ac.uk/validate") |>
+  resps <- list()
+  
+  for(i in 1:length(body)){
+    
+    val <- body[i]
+    list_new <- request("https://record-cleaner.brc.ac.uk/validate") |>
       req_headers(Authorization = paste("Bearer", token)) |>
-      req_body_raw(body, type = "application/json")
+      req_body_raw(val, type = "application/json")
+    
+    resps <- append(resps, list(list_new))
+    
+  }
+  
+  answer <- req_perform_sequential(
+    resps,
+    paths = NULL,
+    on_error = "continue",
+    progress = TRUE,
+    mock = getOption("httr2_mock", NULL)
+  )
+  
+  answer_body <- data.frame()
+  
+  for(i in 1:length(body)){
+    
+    answer_new <- unlist2d(resp_body_json(answer[[i]])) %>%
+      clean_names()  %>%
+      mutate(id_2 = case_when(is.na(id_3) ~ id_2,
+                              TRUE ~ id_3)) %>%
+      select(id_1, id_2, v1) %>%
+      mutate(id_2 = case_when(grepl("^[0-9]", id_2) ~ paste("error_", id_2, sep = ""),
+                              TRUE ~ id_2)) %>%
+      pivot_wider(names_from = id_2, values_from = v1, values_fill = NA) %>%
+      select(-id_1,-srid)
+    answer_body <- bind_rows(answer_body, answer_new)
+    
+  }
 
-
-  answer <- req_perform(answer)
-
-  flat <- unlist2d(resp_body_json(answer)) %>%
-    clean_names()  %>%
-    mutate(id_2 = case_when(is.na(id_3) ~ id_2,
-                            TRUE ~ id_3)) %>%
-    select(id_1, id_2, v1) %>%
-    pivot_wider(names_from = id_2, values_from = v1, values_fill = NA) %>%
-    select(-id_1,-srid) %>%
+  flat <-  answer_body %>%
     mutate(record_cleaner_version = record_cleaner_version())
 
   return(flat)
 
 }
-
