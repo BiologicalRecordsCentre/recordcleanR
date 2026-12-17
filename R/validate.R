@@ -54,7 +54,7 @@ validate <- function(df, id, name = NA, tvk = NA, date, gridref = NA, longitude 
       mutate(id_2 = case_when(is.na(id_3) ~ id_2,
                               TRUE ~ id_3)) %>%
       select(id_1, id_2, v1) %>%
-      mutate(id_2 = case_when(grepl("^[0-9]", id_2) ~ paste("error_", id_2, sep = ""),
+      mutate(id_2 = case_when(grepl("^[0-9]", id_2) ~ paste("message_", id_2, sep = ""),
                               TRUE ~ id_2)) %>%
       pivot_wider(names_from = id_2, values_from = v1, values_fill = NA) %>%
       select(-id_1,-srid)
