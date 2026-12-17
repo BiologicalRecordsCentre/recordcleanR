@@ -61,7 +61,7 @@ As Record Cleaner runs through an API, to use the package you will need a userna
 You can install the development version of `recordcleanR` with this code:
 
 ``` R
-devtools::install_github("BiologicalRecordsCentre/recordcleanR")
+pak::pak("BiologicalRecordsCentre/recordcleanR")
 
 library(recordcleanR)
 ```
